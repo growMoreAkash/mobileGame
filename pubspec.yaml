@@ -1,0 +1,35 @@
+name: mobile_game
+description: A mobile game app with Flutter frontend and Express.js backend.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # HTTP requests to Express.js backend
+  http: ^1.2.0
+  # Secure local storage for tokens
+  flutter_secure_storage: ^9.0.0
+  # Page transitions and animations
+  page_transition: ^2.1.0
+  # Google Fonts
+  google_fonts: ^6.2.1
+  # Form validation
+  flutter_form_builder: ^9.3.0
+  # Loading animations
+  loading_animation_widget: ^1.2.0+4
+  permission_handler: ^12.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
