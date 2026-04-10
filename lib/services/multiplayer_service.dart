@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'auth_service.dart';
 
 class MultiplayerService {
-  static const String _baseUrl = 'http://localhost:5000/api';
+  static const String _baseUrl = 'https://mobile-game-mu.vercel.app/api';
 
   static Future<Map<String, String>> _authHeaders() async {
     final token = await AuthService.getToken();
