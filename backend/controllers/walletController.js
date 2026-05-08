@@ -26,6 +26,7 @@ const getBalance = async (req, res) => {
 
     return res.status(200).json({
       balance:          user.walletBalance,
+      tokenBalance:     user.coins,
       totalDeposited:   deposits[0]?.total   || 0,
       totalWithdrawn:   withdrawals[0]?.total || 0,
       minWithdrawal:    MIN_WITHDRAWAL,

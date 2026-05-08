@@ -1,0 +1,130 @@
+const learningSeed = [
+  {
+    module: {
+      title: 'Pronunciation Basics',
+      slug: 'pronunciation-basics',
+      type: 'Core Module',
+      lessonMode: 'Free lesson + paid AI layers',
+      description: 'Foundation training for clear English speaking.',
+      tokenRules: ['Lesson: Free', 'AI practice: 5', 'Full report: 10'],
+      order: 1,
+    },
+    subModules: [
+      { title: 'Vowel sounds', description: 'Core vowel training', isFree: true, order: 1 },
+      { title: 'Consonant sounds', description: 'Core consonant training', isFree: true, order: 2 },
+      { title: 'Silent letters', description: 'Learn silent letter patterns', isFree: true, order: 3 },
+      { title: 'Word stress', description: 'Stress placement basics', tokenCost: 5, order: 4 },
+      { title: 'Sentence stress', description: 'Sentence rhythm patterns', tokenCost: 5, order: 5 },
+      { title: 'Intonation', description: 'Tone and pitch guidance', tokenCost: 5, order: 6 },
+      { title: 'Common Indian English pronunciation mistakes', description: 'Localized correction practice', tokenCost: 10, order: 7 },
+    ],
+  },
+  {
+    module: {
+      title: 'Word Practice',
+      slug: 'word-practice',
+      type: 'Drill Module',
+      lessonMode: 'Word-level speaking practice',
+      description: 'Focused practice for difficult speaking words.',
+      tokenRules: ['5 words: 5', '20 words: 15', 'Detailed report: +10'],
+      order: 2,
+    },
+    subModules: [
+      { title: 'Communication', tokenCost: 5, order: 1 },
+      { title: 'Development', tokenCost: 5, order: 2 },
+      { title: 'Opportunity', tokenCost: 5, order: 3 },
+      { title: 'Pronunciation', tokenCost: 5, order: 4 },
+      { title: 'Entrepreneur', tokenCost: 5, order: 5 },
+    ],
+  },
+  {
+    module: {
+      title: 'Sentence Reading',
+      slug: 'sentence-reading',
+      type: 'Primary Learning Module',
+      lessonMode: 'Pre-game fluency builder',
+      description: 'Main learning activity before Play Now.',
+      tokenRules: ['Easy: 3', 'Medium: 5', 'Hard: 8', 'Paragraph: 15'],
+      order: 3,
+    },
+    subModules: [
+      { title: 'Easy sentence', tokenCost: 3, order: 1 },
+      { title: 'Medium sentence', tokenCost: 5, order: 2 },
+      { title: 'Hard sentence', tokenCost: 8, order: 3 },
+      { title: 'Paragraph reading', tokenCost: 15, order: 4 },
+    ],
+  },
+  {
+    module: {
+      title: 'AI Speaking Test',
+      slug: 'ai-speaking-test',
+      type: 'Assessment Module',
+      lessonMode: 'Exam-style speaking evaluation',
+      description: 'Read 5 to 10 lines and receive a full AI report.',
+      tokenRules: ['Mini: 20', 'Full: 40', 'Advanced: 60'],
+      order: 4,
+    },
+    subModules: [
+      { title: 'Mini test', tokenCost: 20, order: 1 },
+      { title: 'Full test', tokenCost: 40, order: 2 },
+      { title: 'Advanced test', tokenCost: 60, order: 3 },
+      { title: 'Score breakdown', isFree: true, order: 4 },
+    ],
+  },
+  {
+    module: {
+      title: 'Mistake Correction',
+      slug: 'mistake-correction',
+      type: 'Retention Module',
+      lessonMode: 'Personalized retry system',
+      description: 'Create a retry list from user speaking mistakes.',
+      tokenRules: ['Review: Free', 'Retry: 5', 'AI recheck: 10'],
+      order: 5,
+    },
+    subModules: [
+      { title: 'Mistake review', isFree: true, order: 1 },
+      { title: 'Retry mistake words', tokenCost: 5, order: 2 },
+      { title: 'AI recheck', tokenCost: 10, order: 3 },
+      { title: 'Custom practice session', isFree: true, order: 4 },
+    ],
+  },
+  {
+    module: {
+      title: 'Daily Challenge',
+      slug: 'daily-challenge',
+      type: 'Habit Module',
+      lessonMode: '7-day practice routine',
+      description: 'Habit-building day-wise speaking plan.',
+      tokenRules: ['Daily task: Free', 'AI check: 5-10', 'Weekly report: 25'],
+      order: 6,
+    },
+    subModules: [
+      { title: 'Day 1: 10 basic words', isFree: true, order: 1 },
+      { title: 'Day 2: 5 sentences', isFree: true, order: 2 },
+      { title: 'Day 3: vowel sound practice', isFree: true, order: 3 },
+      { title: 'Day 4: paragraph reading', isFree: true, order: 4 },
+      { title: 'Day 5: AI speaking test', tokenCost: 10, order: 5 },
+      { title: 'Day 6: mistake correction', tokenCost: 5, order: 6 },
+      { title: 'Day 7: weekly report', tokenCost: 25, order: 7 },
+    ],
+  },
+  {
+    module: {
+      title: 'Progress Report',
+      slug: 'progress-report',
+      type: 'Analytics Module',
+      lessonMode: 'Performance insights and trends',
+      description: 'Track growth, weak areas, and milestones.',
+      tokenRules: ['Summary: Free', 'AI review: 10', 'Premium weekly: 25'],
+      order: 7,
+    },
+    subModules: [
+      { title: 'Trend view', isFree: true, order: 1 },
+      { title: 'Weak-sound summary', isFree: true, order: 2 },
+      { title: 'Module-wise performance tracking', tokenCost: 10, order: 3 },
+      { title: 'Weekly milestone snapshots', tokenCost: 25, order: 4 },
+    ],
+  },
+];
+
+module.exports = { learningSeed };

@@ -27,10 +27,12 @@ const transactionSchema = new mongoose.Schema(
       enum:    ['pending', 'completed', 'failed'],
       default: 'pending',
     },
-    // Razorpay references
-    razorpayOrderId:   { type: String, default: '' },
-    razorpayPaymentId: { type: String, default: '' },
-    razorpaySignature: { type: String, default: '' },
+    paymentGateway: { type: String, default: '' },
+    gatewayTxnId:   { type: String, default: '' },
+    gatewayPaymentId: { type: String, default: '' },
+    gatewaySignature: { type: String, default: '' },
+    gatewayStatus: { type: String, default: '' },
+    tokensCredited: { type: Number, default: 0, min: 0 },
 
     // Withdrawal specific
     upiId:       { type: String, default: '' },

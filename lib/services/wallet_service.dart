@@ -3,18 +3,16 @@ import 'package:http/http.dart' as http;
 import 'auth_service.dart';
 
 class WalletService {
-  static const String _baseUrl = 'https://mobile-game-mu.vercel.app/api';
+  static const String _baseUrl = 'http://localhost:5000/api';
 
-  // ── Helper: auth headers ────────────────────────────────────
   static Future<Map<String, String>> _authHeaders() async {
     final token = await AuthService.getToken();
     return {
-      'Content-Type':  'application/json',
+      'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
     };
   }
 
-  // ── Get wallet balance & summary ────────────────────────────
   static Future<WalletResult<WalletData>> getBalance() async {
     try {
       final response = await http.get(
@@ -32,7 +30,6 @@ class WalletService {
     }
   }
 
-  // ── Get transaction history ─────────────────────────────────
   static Future<WalletResult<List<WalletTransaction>>> getTransactions({
     int page = 1,
     int limit = 20,
@@ -56,53 +53,41 @@ class WalletService {
     }
   }
 
-  // ── Create Razorpay order ───────────────────────────────────
-  static Future<WalletResult<RazorpayOrder>> createOrder(double amount) async {
+  static Future<WalletResult<PayuCheckout>> initiatePayuPayment(double amount) async {
     try {
       final response = await http.post(
-        Uri.parse('$_baseUrl/payment/create-order'),
+        Uri.parse('$_baseUrl/payment/payu/initiate'),
         headers: await _authHeaders(),
         body: jsonEncode({'amount': amount}),
-      ).timeout(const Duration(seconds: 15));
+      ).timeout(const Duration(seconds: 20));
 
       final data = jsonDecode(response.body);
       if (response.statusCode == 200) {
-        return WalletResult.success(RazorpayOrder.fromJson(data));
+        return WalletResult.success(PayuCheckout.fromJson(data));
       }
-      return WalletResult.failure(data['message'] ?? 'Failed to create order');
+      return WalletResult.failure(data['message'] ?? 'Failed to start PayU payment');
     } catch (_) {
       return WalletResult.failure('Connection error. Please try again.');
     }
   }
 
-  // ── Verify payment & credit wallet ──────────────────────────
-  static Future<WalletResult<String>> verifyPayment({
-    required String razorpayOrderId,
-    required String razorpayPaymentId,
-    required String razorpaySignature,
-  }) async {
+  static Future<WalletResult<PaymentStatus>> getPaymentStatus(String transactionId) async {
     try {
-      final response = await http.post(
-        Uri.parse('$_baseUrl/payment/verify'),
+      final response = await http.get(
+        Uri.parse('$_baseUrl/payment/status/$transactionId'),
         headers: await _authHeaders(),
-        body: jsonEncode({
-          'razorpayOrderId':   razorpayOrderId,
-          'razorpayPaymentId': razorpayPaymentId,
-          'razorpaySignature': razorpaySignature,
-        }),
       ).timeout(const Duration(seconds: 15));
 
       final data = jsonDecode(response.body);
       if (response.statusCode == 200) {
-        return WalletResult.success(data['message']);
+        return WalletResult.success(PaymentStatus.fromJson(data));
       }
-      return WalletResult.failure(data['message'] ?? 'Payment verification failed');
+      return WalletResult.failure(data['message'] ?? 'Failed to fetch payment status');
     } catch (_) {
       return WalletResult.failure('Connection error. Please try again.');
     }
   }
 
-  // ── Withdraw ────────────────────────────────────────────────
   static Future<WalletResult<String>> withdraw({
     required double amount,
     required String upiId,
@@ -125,7 +110,6 @@ class WalletService {
   }
 }
 
-// ── Data models ─────────────────────────────────────────────────
 class WalletResult<T> {
   final bool success;
   final T? data;
@@ -140,23 +124,26 @@ class WalletResult<T> {
 
 class WalletData {
   final double balance;
+  final int tokenBalance;
   final double totalDeposited;
   final double totalWithdrawn;
   final double minWithdrawal;
 
   WalletData({
     required this.balance,
+    required this.tokenBalance,
     required this.totalDeposited,
     required this.totalWithdrawn,
     required this.minWithdrawal,
   });
 
   factory WalletData.fromJson(Map<String, dynamic> json) => WalletData(
-    balance:        (json['balance']        ?? 0).toDouble(),
-    totalDeposited: (json['totalDeposited'] ?? 0).toDouble(),
-    totalWithdrawn: (json['totalWithdrawn'] ?? 0).toDouble(),
-    minWithdrawal:  (json['minWithdrawal']  ?? 100).toDouble(),
-  );
+        balance: (json['balance'] ?? 0).toDouble(),
+        tokenBalance: json['tokenBalance'] ?? 0,
+        totalDeposited: (json['totalDeposited'] ?? 0).toDouble(),
+        totalWithdrawn: (json['totalWithdrawn'] ?? 0).toDouble(),
+        minWithdrawal: (json['minWithdrawal'] ?? 100).toDouble(),
+      );
 }
 
 class WalletTransaction {
@@ -167,6 +154,7 @@ class WalletTransaction {
   final String status;
   final String description;
   final String upiId;
+  final int tokensCredited;
   final DateTime createdAt;
 
   WalletTransaction({
@@ -177,39 +165,64 @@ class WalletTransaction {
     required this.status,
     required this.description,
     required this.upiId,
+    required this.tokensCredited,
     required this.createdAt,
   });
 
-  factory WalletTransaction.fromJson(Map<String, dynamic> json) =>
-      WalletTransaction(
-        id:          json['_id'] ?? '',
-        type:        json['type'] ?? '',
-        category:    json['category'] ?? '',
-        amount:      (json['amount'] ?? 0).toDouble(),
-        status:      json['status'] ?? '',
+  factory WalletTransaction.fromJson(Map<String, dynamic> json) => WalletTransaction(
+        id: json['_id'] ?? '',
+        type: json['type'] ?? '',
+        category: json['category'] ?? '',
+        amount: (json['amount'] ?? 0).toDouble(),
+        status: json['status'] ?? '',
         description: json['description'] ?? '',
-        upiId:       json['upiId'] ?? '',
-        createdAt:   DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
+        upiId: json['upiId'] ?? '',
+        tokensCredited: json['tokensCredited'] ?? 0,
+        createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
       );
 }
 
-class RazorpayOrder {
-  final String orderId;
-  final int    amount;    // in paise
-  final String currency;
-  final String keyId;
+class PayuCheckout {
+  final String checkoutUrl;
+  final String transactionId;
+  final int tokensToCredit;
+  final int rate;
 
-  RazorpayOrder({
-    required this.orderId,
-    required this.amount,
-    required this.currency,
-    required this.keyId,
+  PayuCheckout({
+    required this.checkoutUrl,
+    required this.transactionId,
+    required this.tokensToCredit,
+    required this.rate,
   });
 
-  factory RazorpayOrder.fromJson(Map<String, dynamic> json) => RazorpayOrder(
-    orderId:  json['orderId']  ?? '',
-    amount:   json['amount']   ?? 0,
-    currency: json['currency'] ?? 'INR',
-    keyId:    json['keyId']    ?? '',
-  );
+  factory PayuCheckout.fromJson(Map<String, dynamic> json) => PayuCheckout(
+      checkoutUrl: json['checkoutUrl'] ?? '',
+      transactionId: json['transactionId'] ?? '',
+      tokensToCredit: json['tokensToCredit'] ?? 0,
+      rate: json['rate'] ?? 5,
+    );
+}
+
+class PaymentStatus {
+  final String status;
+  final double amount;
+  final int tokensCredited;
+  final String gatewayStatus;
+  final String description;
+
+  PaymentStatus({
+    required this.status,
+    required this.amount,
+    required this.tokensCredited,
+    required this.gatewayStatus,
+    required this.description,
+  });
+
+  factory PaymentStatus.fromJson(Map<String, dynamic> json) => PaymentStatus(
+        status: json['status'] ?? '',
+        amount: (json['amount'] ?? 0).toDouble(),
+        tokensCredited: json['tokensCredited'] ?? 0,
+        gatewayStatus: json['gatewayStatus'] ?? '',
+        description: json['description'] ?? '',
+      );
 }

@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AuthService {
   // ── Change this to your Express.js server URL ──────────────
-  static const String _baseUrl = 'https://mobile-game-mu.vercel.app/api/auth';
+  static const String _baseUrl = 'http://localhost:5000/api/auth';
   // Use 10.0.2.2 for Android emulator (maps to localhost)
   // Use your machine's IP (e.g. http://192.168.x.x:5000) for real device
 
